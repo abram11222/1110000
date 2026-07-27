@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السؤال الأخير</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Cairo,Tahoma,sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#2563eb,#7c3aed);
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:700px;
+background:rgba(255,255,255,.15);
+backdrop-filter:blur(15px);
+border:1px solid rgba(255,255,255,.2);
+border-radius:25px;
+padding:30px;
+color:white;
+box-shadow:0 15px 40px rgba(0,0,0,.25);
+animation:fade .5s;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+h1{
+font-size:28px;
+margin-bottom:25px;
+line-height:1.8;
+}
+
+.option{
+display:block;
+background:rgba(255,255,255,.1);
+border:2px solid transparent;
+padding:18px;
+margin-bottom:15px;
+border-radius:15px;
+cursor:pointer;
+transition:.3s;
+line-height:1.8;
+}
+
+.option:hover{
+background:rgba(255,255,255,.25);
+border-color:white;
+}
+
+input{
+margin-left:10px;
+transform:scale(1.2);
+}
+
+button{
+width:100%;
+padding:16px;
+border:none;
+border-radius:15px;
+background:white;
+color:#2563eb;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.03);
+}
+
+button:disabled{
+background:#ccc;
+color:#666;
+cursor:not-allowed;
+}
+
+#message{
+margin-top:20px;
+text-align:center;
+font-size:18px;
+font-weight:bold;
+}
+
+#success{
+display:none;
+text-align:center;
+}
+
+#success h2{
+font-size:42px;
+margin-bottom:20px;
+}
+
+#success p{
+font-size:30px;
+font-weight:bold;
+line-height:2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="quiz">
+
+<h1>
+4. أي موقف يُظهر الحكمة بأعلى درجة؟
+</h1>
+
+<label class="option">
+<input type="radio" name="q" value="A">
+أ) قول الحق في كل وقت مهما كانت النتيجة.
+</label>
+
+<label class="option">
+<input type="radio" name="q" value="B">
+ب) السكوت دائمًا لتجنب المشكلات.
+</label>
+
+<label class="option">
+<input type="radio" name="q" value="C">
+ج) قول الحق بالطريقة والوقت اللذين يحققان المنفعة ويبنيان الآخرين.
+</label>
+
+<label class="option">
+<input type="radio" name="q" value="D">
+د) انتظار رأي الأغلبية ثم اتخاذ القرار.
+</label>
+
+<button id="btn" onclick="checkAnswer()">إرسال</button>
+
+<div id="message"></div>
+
+</div>
+
+<div class="container" id="success">
+
+<h2>🎉 الكنز ⬇️</h2>
+
+<p>
+ثابت مكاني من سنين
+</p>
+
+</div>
+
+<script>
+
+restoreTimer();
+
+function restoreTimer(){
+const endTime=localStorage.getItem("timerEnd");
+if(!endTime)return;
+const remaining=Math.ceil((parseInt(endTime)-Date.now())/1000);
+if(remaining>0){startTimer(remaining);}else{localStorage.removeItem("timerEnd");}
+}
+
+function checkAnswer(){
+
+const answer=document.querySelector('input[name="q"]:checked');
+
+if(!answer){
+alert("اختر إجابة أولاً");
+return;
+}
+
+if(answer.value==="C"){
+
+document.getElementById("quiz").style.display="none";
+localStorage.removeItem("timerEnd");
+
+document.getElementById("success").style.display="block";
+
+}else{
+
+startTimer();
+
+}
+
+}
+
+function startTimer(remaining=60){
+
+let btn=document.getElementById("btn");
+btn.disabled=true;
+document.querySelectorAll("input").forEach(i=>i.disabled=true);
+
+const endTime=Date.now()+remaining*1000;
+localStorage.setItem("timerEnd",endTime);
+
+let timer=setInterval(()=>{
+
+let time=Math.ceil((endTime-Date.now())/1000);
+
+if(time<0){
+clearInterval(timer);
+localStorage.removeItem("timerEnd");
+btn.disabled=false;
+document.querySelectorAll("input").forEach(i=>{
+i.disabled=false;
+i.checked=false;
+});
+document.getElementById("message").innerHTML="";
+return;
+}
+
+document.getElementById("message").innerHTML=
+"❌ إجابة غير صحيحة<br><br>حاول مرة أخرى بعد <b>"+time+"</b> ثانية";
+
+},250);
+
+}
+
+</script>
+
+</body>
+</html>
